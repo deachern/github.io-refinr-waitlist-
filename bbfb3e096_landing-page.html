@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Refinr — Early Access | Rough drafts in. Polished documents out.</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0a0a0a;
+    --card: #111111;
+    --border: #1a1a1a;
+    --teal: #00f5d4;
+    --teal-dim: rgba(0,245,212,0.12);
+    --text: #ffffff;
+    --muted: #a3a3a3;
+    --dim: #555555;
+  }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .glow {
+    position: fixed; bottom: -200px; left: -100px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,245,212,0.08) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  .glow2 {
+    position: fixed; top: -200px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,245,212,0.04) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  .container { max-width: 720px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 28px 24px; max-width: 720px; margin: 0 auto; position: relative; z-index: 1;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 32px; height: 32px; background: var(--teal); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: #0a0a0a; font-size: 18px;
+  }
+  .logo-text { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+  .nav-link { font-size: 14px; color: var(--muted); text-decoration: none; }
+  .nav-link:hover { color: var(--teal); }
+
+  .hero { text-align: center; padding: 80px 0 40px 0; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--teal); background: var(--teal-dim);
+    border: 1px solid rgba(0,245,212,0.2); border-radius: 100px;
+    padding: 5px 14px; margin-bottom: 24px;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
+  .hero h1 {
+    font-size: 42px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 16px;
+  }
+  .hero h1 .accent { color: var(--teal); }
+  .hero p {
+    font-size: 17px; color: var(--muted); line-height: 1.6;
+    max-width: 540px; margin: 0 auto 32px auto;
+  }
+
+  .optin-form {
+    max-width: 480px; margin: 0 auto 16px auto;
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+  }
+  .optin-form input {
+    flex: 1; min-width: 280px; padding: 16px 20px; font-size: 15px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 100px;
+    color: var(--text); outline: none; transition: border-color 0.2s;
+  }
+  .optin-form input:focus { border-color: var(--teal); }
+  .optin-form input::placeholder { color: var(--dim); }
+  .optin-form button {
+    padding: 16px 32px; font-size: 15px; font-weight: 700; color: #0a0a0a;
+    background: var(--teal); border: none; border-radius: 100px; cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.2s; white-space: nowrap;
+  }
+  .optin-form button:hover { box-shadow: 0 0 24px rgba(0,245,212,0.3); }
+  .optin-form button:active { transform: scale(0.97); }
+
+  .form-note { font-size: 13px; color: var(--dim); margin-top: 12px; }
+
+  .success-banner {
+    display: none; text-align: center; padding: 32px 24px;
+    background: var(--teal-dim); border: 1px solid rgba(0,245,212,0.2);
+    border-radius: 16px; max-width: 480px; margin: 0 auto;
+  }
+  .success-banner.show { display: block; }
+  .success-banner h3 { font-size: 20px; color: var(--teal); margin-bottom: 10px; }
+  .success-banner p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+  .trust {
+    display: flex; justify-content: center; gap: 24px; padding: 24px 0; flex-wrap: wrap;
+  }
+  .trust-item { font-size: 13px; color: var(--dim); display: flex; align-items: center; gap: 6px; }
+  .check { color: var(--teal); }
+
+  .demo-card {
+    margin: 48px 0; background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden;
+  }
+  .demo-bar {
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--dim);
+  }
+  .demo-dots span { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+  .demo-live { color: var(--teal); }
+  .demo-body { padding: 20px; display: flex; gap: 12px; }
+  .demo-panel { flex: 1; }
+  .demo-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .demo-label.raw { color: var(--dim); }
+  .demo-label.ai { color: var(--teal); }
+  .demo-content { background: #0d0d0d; border-radius: 8px; padding: 14px; font-size: 12px; line-height: 1.5; }
+  .demo-content.raw { color: var(--dim); }
+  .demo-content.ai { color: #cccccc; }
+  .demo-arrow { display: flex; align-items: center; color: var(--teal); font-size: 20px; }
+
+  .audience { padding: 40px 0; text-align: center; }
+  .audience h2 { font-size: 24px; font-weight: 700; margin-bottom: 32px; letter-spacing: -0.5px; }
+  .audience-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; text-align: left; }
+  .audience-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 24px; transition: border-color 0.2s;
+  }
+  .audience-card:hover { border-color: rgba(0,245,212,0.3); }
+  .audience-icon { font-size: 24px; margin-bottom: 12px; }
+  .audience-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .audience-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  .features { padding: 40px 0; }
+  .features h2 { text-align: center; font-size: 24px; font-weight: 700; margin-bottom: 32px; letter-spacing: -0.5px; }
+  .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .feature { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .feature h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .feature p { font-size: 13px; color: var(--muted); line-height: 1.4; }
+
+  .final-cta { text-align: center; padding: 48px 0 32px 0; }
+  .final-cta h2 { font-size: 28px; font-weight: 800; margin-bottom: 16px; letter-spacing: -1px; }
+  .final-cta h2 .accent { color: var(--teal); }
+  .final-cta p { font-size: 16px; color: var(--muted); margin-bottom: 28px; }
+
+  footer {
+    text-align: center; padding: 48px 24px 32px 24px;
+    border-top: 1px solid var(--border); margin-top: 48px;
+  }
+  footer p { font-size: 12px; color: var(--dim); }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 32px; }
+    .demo-body { flex-direction: column; }
+    .demo-arrow { transform: rotate(90deg); justify-content: center; }
+    .feature-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="glow2"></div>
+
+<nav>
+  <div class="logo">
+    <div class="logo-icon">R</div>
+    <span class="logo-text">Refinr</span>
+  </div>
+  <a href="https://refinr.lovable.app/" class="nav-link">Open app →</a>
+</nav>
+
+<div class="container">
+  <div class="hero">
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Powered by Groq · Llama 3.3 70B · Real-time
+    </div>
+    <h1>Rough drafts in.<br><span class="accent">Polished documents out.</span></h1>
+    <p>Paste any messy text. Refinr proofreads it, restructures it into clean sections, bullets, and tables, then exports to PDF, Word, Excel, or Markdown — in seconds.</p>
+
+    <form class="optin-form" id="optinForm" action="https://formsubmit.co/satoshitechO@gmail.com" method="POST">
+      <!-- Formsubmit config -->
+      <input type="hidden" name="_subject" value="New Refinr Waitlist Sign-up" />
+      <input type="hidden" name="_template" value="table" />
+      <input type="hidden" name="_captcha" value="false" />
+      <input type="hidden" name="_next" value="#success" />
+      <input type="hidden" name="source" value="refinr-landing-page" />
+      <input type="email" name="email" id="emailInput" placeholder="your@email.com" required />
+      <button type="submit" id="submitBtn">Get early access →</button>
+    </form>
+    <p class="form-note">Join the waitlist. We'll email you when your access is ready.</p>
+
+    <div class="success-banner" id="successBanner">
+      <h3>✓ You're on the list!</h3>
+      <p>We'll send your Refinr access code to your inbox within 24 hours. Check your email (and spam folder, just in case).</p>
+    </div>
+
+    <div class="trust" id="trustRow">
+      <div class="trust-item"><span class="check">✓</span> No credit card required</div>
+      <div class="trust-item"><span class="check">✓</span> Free forever plan</div>
+      <div class="trust-item"><span class="check">✓</span> Export in 4 formats</div>
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <div class="demo-bar">
+      <div class="demo-dots">
+        <span style="background:#ff5f57"></span>
+        <span style="background:#febc2e"></span>
+        <span style="background:#28c840"></span>
+        <span style="margin-left:10px;">refinr.app · editor</span>
+      </div>
+      <div class="demo-live">● Live</div>
+    </div>
+    <div class="demo-body">
+      <div class="demo-panel">
+        <div class="demo-label raw">Raw Input</div>
+        <div class="demo-content raw">
+quarterly report q3<br>
+revenue was 2.4M up frm 1.9m<br>
+new customers 340<br>
+churn 4.2percent<br>
+top markets us uk germany<br>
+todo: finalize forecast
+        </div>
+      </div>
+      <div class="demo-arrow">→</div>
+      <div class="demo-panel">
+        <div class="demo-label ai">✦ AI Formatted</div>
+        <div class="demo-content ai">
+<b style="color:#fff;">Quarterly Report — Q3</b><br>
+Revenue reached <b style="color:#00f5d4;">$2.4M</b>, up from $1.9M.<br>
+340 new customers · 4.2% churn.<br>
+<b>Top markets:</b><br>
+• United States<br>
+• United Kingdom<br>
+• Germany<br>
+<b>Action items:</b><br>
+☐ Finalize forecast<br>
+☐ Review pricing<br>
+☐ Ship v2
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="audience">
+    <h2>Built for people who write for a living</h2>
+    <div class="audience-grid">
+      <div class="audience-card">
+        <div class="audience-icon">📊</div>
+        <h3>Business Professionals</h3>
+        <p>Turn meeting notes and rough drafts into polished executive-ready reports in seconds.</p>
+      </div>
+      <div class="audience-card">
+        <div class="audience-icon">✍️</div>
+        <h3>Writers & Bloggers</h3>
+        <p>Draft freely, then let AI structure your posts before publishing. Your voice stays intact.</p>
+      </div>
+      <div class="audience-card">
+        <div class="audience-icon">💼</div>
+        <h3>Consultants</h3>
+        <p>Deliver client-ready proposals and briefings without spending hours on formatting.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="features">
+    <h2>Everything you need to ship polished docs</h2>
+    <div class="feature-grid">
+      <div class="feature">
+        <h3>⚡ Groq-fast</h3>
+        <p>Powered by Groq's Llama 3.3 70B — responses in under 2 seconds.</p>
+      </div>
+      <div class="feature">
+        <h3>📄 4 export formats</h3>
+        <p>PDF, Word .docx, Excel .xlsx, and Markdown — one click, real files.</p>
+      </div>
+      <div class="feature">
+        <h3>🔒 Private by default</h3>
+        <p>Nobody but you can access your documents. Row-level security built in.</p>
+      </div>
+      <div class="feature">
+        <h3>📊 Smart tables</h3>
+        <p>Extracts numeric or repeating data into properly formatted tables automatically.</p>
+      </div>
+      <div class="feature">
+        <h3>🧠 AI proofread</h3>
+        <p>Grammar, spelling, clarity, and tone — while keeping your voice intact.</p>
+      </div>
+      <div class="feature">
+        <h3>📜 History & versions</h3>
+        <p>Every draft is saved. Come back tomorrow and pick up where you left off.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="final-cta" id="finalCta">
+    <h2>Ready to write <span class="accent">better documents?</span></h2>
+    <p>Join the waitlist. Free to start — takes 30 seconds.</p>
+    <a href="#top" onclick="document.querySelector('#emailInput').scrollIntoView({behavior:'smooth'});document.querySelector('#emailInput').focus();return false;" style="display:inline-block;padding:16px 40px;font-size:16px;font-weight:700;color:#0a0a0a;background:var(--teal);border-radius:100px;text-decoration:none;">Get early access →</a>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 Refinr · <a href="https://refinr.lovable.app/" style="color:var(--dim);">refinr.app</a> · Powered by Groq · Llama 3.3 70B</p>
+</footer>
+
+<script>
+  // Handle form submission via AJAX for better UX
+  const form = document.getElementById('optinForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const successBanner = document.getElementById('successBanner');
+  const trustRow = document.getElementById('trustRow');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('emailInput').value.trim();
+    if (!email) return;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Joining...';
+
+    try {
+      const formData = new FormData(form);
+      const response = await fetch('https://formsubmit.co/satoshitechO@gmail.com', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: formData
+      });
+
+      if (response.ok) {
+        form.style.display = 'none';
+        trustRow.style.display = 'none';
+        successBanner.classList.add('show');
+        successBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        throw new Error('Submission failed');
+      }
+    } catch (err) {
+      // Fallback: submit the form normally (will redirect)
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Get early access →';
+      // Try normal form submit as fallback
+      form.removeEventListener('submit', arguments.callee);
+      form.submit();
+    }
+  });
+</script>
+</body>
+</html>
